@@ -1,0 +1,14 @@
+
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Original full dataset - do not upload
+img.zip
+
+# Annotation files are not needed by the deployed app
+Annotations/
+git init
+.vscode/
