@@ -426,442 +426,541 @@ def generate_color_harmony(rgb):
 
 
 # =========================================================
-# 12. DISPLAY FASHION SEARCH RESULTS
+# 12. DISPLAY HELPERS
 # =========================================================
 
 def display_results(results):
-
+    """Display retrieved fashion items in a clean editorial grid."""
     if results.empty:
-
-        st.info("No matching fashion items found.")
-
+        st.info("No matching fashion items found. Try another description.")
         return
 
-    columns = st.columns(3)
+    columns = st.columns(3, gap="large")
 
     for index, (_, row) in enumerate(results.iterrows()):
-
         with columns[index % 3]:
-
             try:
+                image = load_dataset_image(row["image_path"])
+                with st.container(border=True):
+                    st.image(image, use_container_width=True)
+                    st.caption("DISCOVERED PIECE")
+            except Exception:
+                st.warning("This item could not be displayed.")
 
-                image = load_dataset_image(
-                    row["image_path"]
-                )
-
-                st.image(
-                    image,
-                    use_container_width=True
-                )
-
-                st.caption(
-                    f"Similarity: {row['similarity_score']:.3f}"
-                )
-
-            except Exception as error:
-
-                st.warning(
-                    f"Could not load image: {error}"
-                )
-
-
-# =========================================================
-# 13. DISPLAY CATEGORY PREDICTIONS
-# =========================================================
 
 def display_predictions(predictions):
+    st.markdown("#### Possible categories")
+    cols = st.columns(min(5, len(predictions)))
+    for col, (category, score) in zip(cols, predictions):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{category}**")
+                st.caption(f"{score:.1f}% relative score")
 
-    for category, score in predictions:
-
-        st.write(
-            f"**{category}** — {score:.2f}%"
-        )
-
-
-# =========================================================
-# 14. DISPLAY COLOUR PALETTE
-# =========================================================
 
 def display_color_palette(image):
-
     colors, percentages = extract_dominant_colors(image)
 
-    st.subheader("Dominant Colours")
+    st.markdown("#### The colours in your piece")
+    columns = st.columns(len(colors), gap="small")
 
-    columns = st.columns(len(colors))
-
-    for column, rgb, percentage in zip(
-        columns, colors, percentages
-    ):
-
-        hex_color = "#{:02x}{:02x}{:02x}".format(
-            *rgb
-        )
-
+    for column, rgb, percentage in zip(columns, colors, percentages):
+        hex_color = "#{:02x}{:02x}{:02x}".format(*rgb)
         with column:
-
             st.markdown(
                 f"""
                 <div style="
-                    background-color:{hex_color};
-                    height:75px;
-                    border-radius:10px;
-                    border:1px solid #cccccc;">
+                    background:{hex_color};
+                    height:82px;
+                    border-radius:12px;
+                    border:1px solid rgba(40,35,30,.12);
+                    margin-bottom:8px;">
                 </div>
                 """,
-                unsafe_allow_html=True
+                unsafe_allow_html=True,
             )
-
-            st.caption(hex_color)
-
+            st.caption(hex_color.upper())
             st.caption(f"{percentage:.1f}%")
 
-    st.subheader("Colour Coordination")
-
+    st.markdown("#### Explore colour combinations")
     harmony = generate_color_harmony(colors[0])
 
     for name, suggestions in harmony.items():
-
-        st.write(f"**{name}**")
-
-        columns = st.columns(len(suggestions))
-
+        st.markdown(f"**{name}**")
+        columns = st.columns(len(suggestions), gap="small")
         for column, rgb in zip(columns, suggestions):
-
-            hex_color = "#{:02x}{:02x}{:02x}".format(
-                *rgb
-            )
-
+            hex_color = "#{:02x}{:02x}{:02x}".format(*rgb)
             with column:
-
                 st.markdown(
                     f"""
                     <div style="
-                        background-color:{hex_color};
-                        height:55px;
-                        border-radius:8px;
-                        border:1px solid #cccccc;">
+                        background:{hex_color};
+                        height:58px;
+                        border-radius:10px;
+                        border:1px solid rgba(40,35,30,.12);
+                        margin-bottom:6px;">
                     </div>
                     """,
-                    unsafe_allow_html=True
+                    unsafe_allow_html=True,
                 )
-
-                st.caption(hex_color)
+                st.caption(hex_color.upper())
 
     st.caption(
-        "Colour suggestions are generated using HSV colour harmony "
-        "rules and are intended as optional styling inspiration."
+        "Colour suggestions are generated using HSV colour-harmony rules "
+        "and are intended as optional styling inspiration."
     )
 
 
 # =========================================================
-# 15. APPLICATION DESIGN
+# 13. APPLICATION DESIGN
 # =========================================================
 
 st.markdown(
     """
     <style>
-    .main-title {
-        font-size: 48px;
-        font-weight: 800;
-        letter-spacing: 3px;
-        text-align: center;
+    :root {
+        --drape-bg: #F7F5F0;
+        --drape-paper: #FFFEFC;
+        --drape-ink: #292824;
+        --drape-muted: #77756E;
+        --drape-sage: #78816D;
+        --drape-line: #E7E2D9;
     }
 
-    .subtitle {
-        text-align: center;
-        font-size: 17px;
-        margin-bottom: 30px;
-        color: #888888;
+    .stApp {
+        background: var(--drape-bg);
+        color: var(--drape-ink);
     }
 
-    .section-heading {
-        font-size: 25px;
+    [data-testid="stHeader"] {
+        background: rgba(247,245,240,.88);
+    }
+
+    [data-testid="stMainBlockContainer"] {
+        max-width: 1160px;
+        padding-top: 2.2rem;
+        padding-bottom: 3rem;
+    }
+
+    h1, h2, h3 {
+        color: var(--drape-ink);
+        letter-spacing: -0.035em;
+    }
+
+    h1, h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 500;
+    }
+
+    p, label, .stCaption, [data-testid="stMarkdownContainer"] {
+        color: var(--drape-ink);
+    }
+
+    .drape-wordmark {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.45rem;
+        letter-spacing: .22em;
+        font-weight: 600;
+        color: var(--drape-ink);
+    }
+
+    .drape-kicker {
+        color: var(--drape-sage);
+        font-size: .70rem;
         font-weight: 700;
+        letter-spacing: .19em;
+        text-transform: uppercase;
+    }
+
+    .drape-hero {
+        padding: 3.1rem 0 2.2rem 0;
+        max-width: 780px;
+    }
+
+    .drape-hero-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.6rem, 6vw, 4.6rem);
+        line-height: 1.04;
+        letter-spacing: -.055em;
+        color: var(--drape-ink);
+        margin: .65rem 0 1rem 0;
+    }
+
+    .drape-hero-copy {
+        color: var(--drape-muted);
+        font-size: 1.02rem;
+        line-height: 1.75;
+        max-width: 600px;
+    }
+
+    .drape-section-note {
+        color: var(--drape-muted);
+        line-height: 1.65;
+        margin-top: -.35rem;
+        margin-bottom: 1.2rem;
+    }
+
+    div[data-testid="stRadio"] > div {
+        gap: .55rem;
+    }
+
+    div[data-testid="stRadio"] label {
+        background: rgba(255,254,252,.72);
+        border: 1px solid var(--drape-line);
+        border-radius: 999px;
+        padding: .45rem 1rem;
+    }
+
+    div[data-testid="stRadio"] label:has(input:checked) {
+        background: var(--drape-ink);
+        border-color: var(--drape-ink);
+        color: white;
+    }
+
+    div[data-testid="stRadio"] label:has(input:checked) p {
+        color: white !important;
+    }
+
+   /* Text input and textarea styling */
+.stTextInput input,
+.stTextArea textarea,
+[data-baseweb="input"] input,
+[data-baseweb="textarea"] textarea {
+    background-color: #FFFEFC !important;
+    color: #292824 !important;
+    -webkit-text-fill-color: #292824 !important;
+    caret-color: #292824 !important;
+    border: 1px solid #D8D1C6 !important;
+    border-radius: 12px !important;
+    min-height: 3.1rem;
+}
+
+/* Placeholder text */
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder,
+[data-baseweb="input"] input::placeholder,
+[data-baseweb="textarea"] textarea::placeholder {
+    color: #89867F !important;
+    -webkit-text-fill-color: #89867F !important;
+    opacity: 1 !important;
+}
+
+/* Focus state */
+.stTextInput input:focus,
+.stTextArea textarea:focus,
+[data-baseweb="input"] input:focus,
+[data-baseweb="textarea"] textarea:focus {
+    border-color: #78816D !important;
+    box-shadow: 0 0 0 1px #78816D !important;
+}
+/* Explore pieces buttons */
+.stButton button,
+.stButton button p {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Hover state */
+.stButton button:hover,
+.stButton button:hover p {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    background-color: #78816D !important;
+    border-color: #78816D !important;
+}
+
+    div[data-testid="stFileUploader"] {
+        background: var(--drape-paper);
+        border: 1px dashed #C9C2B6;
+        border-radius: 14px;
+        padding: .7rem;
+    }
+
+    .stButton > button {
+        background: var(--drape-ink);
+        color: #fff;
+        border: 1px solid var(--drape-ink);
+        border-radius: 999px;
+        padding: .68rem 1.35rem;
+        min-height: 2.8rem;
+        font-weight: 600;
+        transition: all .2s ease;
+    }
+
+    .stButton > button:hover {
+        background: var(--drape-sage);
+        border-color: var(--drape-sage);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: var(--drape-paper);
+        border-color: var(--drape-line);
+        border-radius: 15px;
+    }
+
+    [data-testid="stImage"] img {
+        border-radius: 10px;
+    }
+
+    hr {
+        border-color: var(--drape-line);
+    }
+
+    .drape-footer {
+        color: var(--drape-muted);
+        text-align: center;
+        font-size: .82rem;
+        line-height: 1.8;
+        padding: 1.4rem 0 .5rem 0;
+    }
+
+    @media (max-width: 640px) {
+        [data-testid="stMainBlockContainer"] {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        .drape-hero {
+            padding-top: 2rem;
+        }
     }
     </style>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 
-st.markdown(
-    '<div class="main-title">DRAPE</div>',
-    unsafe_allow_html=True
-)
+
+# =========================================================
+# 14. HEADER AND NAVIGATION
+# =========================================================
+
+header_left, header_right = st.columns([3, 1])
+
+with header_left:
+    st.markdown('<div class="drape-wordmark">DRAPE</div>', unsafe_allow_html=True)
+
+with header_right:
+    st.markdown(
+        '<div style="text-align:right;padding-top:.45rem;color:#77756E;'
+        'font-size:.78rem;letter-spacing:.08em;">AI STYLE COMPANION</div>',
+        unsafe_allow_html=True,
+    )
 
 st.markdown(
-    '<div class="subtitle">'
-    'AI-Powered Fashion Discovery & Styling Assistant'
-    '</div>',
-    unsafe_allow_html=True
+    """
+    <div class="drape-hero">
+        <div class="drape-kicker">A more thoughtful way to explore fashion</div>
+        <div class="drape-hero-title">Discover your style.<br><em>Make it your own.</em></div>
+        <div class="drape-hero-copy">
+            Explore clothing through images and ideas, find pieces that speak
+            to you, and discover colour combinations along the way.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 st.divider()
 
-
-# =========================================================
-# 16. APPLICATION TABS
-# =========================================================
-
-tab1, tab2, tab3 = st.tabs(
-    [
-        "🔍 Fashion Discovery",
-        "👗 Complete the Look",
-        "🎨 Colour Studio"
-    ]
+active_section = st.radio(
+    "Explore DRAPE",
+    ["Discover", "Complete the Look", "Colour Studio"],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="main_navigation",
 )
 
 
 # =========================================================
-# TAB 1 — FASHION DISCOVERY
+# 15. DISCOVER
 # =========================================================
 
-with tab1:
+if active_section == "Discover":
 
-    st.header("Discover Your Style")
-
-    search_mode = st.radio(
-        "Choose your discovery method",
-        [
-            "Text Search",
-            "Image Search"
-        ],
-        horizontal=True
+    st.markdown("## Find pieces that feel like you")
+    st.markdown(
+        '<div class="drape-section-note">Search with words or use an image '
+        'to find visually similar fashion pieces.</div>',
+        unsafe_allow_html=True,
     )
 
-    if search_mode == "Text Search":
+    search_mode = st.radio(
+        "Discovery method",
+        ["Describe an item", "Search with an image"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="discovery_mode",
+    )
 
+    if search_mode == "Describe an item":
         query = st.text_input(
-            "Describe the fashion item you are looking for",
-            placeholder="Example: white oversized casual cotton shirt"
+            "Describe the piece",
+            placeholder="e.g. relaxed-fit beige linen trousers",
+            label_visibility="collapsed",
         )
 
-        if st.button(
-            "Discover Fashion",
-            use_container_width=True
-        ):
-
+        if st.button("Explore pieces", use_container_width=False):
             if not query.strip():
-
-                st.warning(
-                    "Please enter a search description."
-                )
-
+                st.warning("Add a short description to begin.")
             else:
-
-                with st.spinner(
-                    "Searching the fashion collection..."
-                ):
-
-                    results = search_by_text(
-                        query,
-                        top_k=6
-                    )
-
-                st.subheader("Matching Fashion Items")
-
+                with st.spinner("Finding pieces for you..."):
+                    results = search_by_text(query, top_k=6)
+                st.markdown("### Pieces to explore")
                 display_results(results)
 
     else:
-
         uploaded_image = st.file_uploader(
-            "Upload a fashion image",
+            "Choose an image",
             type=["jpg", "jpeg", "png"],
-            key="discovery_upload"
+            key="discovery_upload",
+            label_visibility="collapsed",
         )
 
         if uploaded_image:
+            image = Image.open(uploaded_image).convert("RGB")
+            preview_col, action_col = st.columns([1, 2], gap="large")
 
-            image = Image.open(
-                uploaded_image
-            ).convert("RGB")
+            with preview_col:
+                st.image(image, caption="Your reference image", use_container_width=True)
 
-            st.image(
-                image,
-                caption="Uploaded Fashion Image",
-                width=300
-            )
+            with action_col:
+                st.markdown("#### Find a similar look")
+                st.markdown(
+                    '<div class="drape-section-note">DRAPE will compare your '
+                    'image with the fashion gallery.</div>',
+                    unsafe_allow_html=True,
+                )
 
-            if st.button(
-                "Analyse Image & Find Similar Items",
-                use_container_width=True
-            ):
+                if st.button("Analyse image", use_container_width=True):
+                    with st.spinner("Understanding your image..."):
+                        predictions = predict_fashion_category(image)
+                        results = search_by_image(image, top_k=6)
 
-                with st.spinner(
-                    "Analysing your fashion image..."
-                ):
-
-                    predictions = predict_fashion_category(
-                        image
-                    )
-
-                    results = search_by_image(
-                        image,
-                        top_k=6
-                    )
-
-                st.subheader("Predicted Categories")
-
-                display_predictions(predictions)
-
-                st.subheader("Similar Fashion Items")
-
-                display_results(results)
+                    display_predictions(predictions)
+                    st.markdown("### Similar pieces")
+                    display_results(results)
 
 
 # =========================================================
-# TAB 2 — COMPLETE THE LOOK
+# 16. COMPLETE THE LOOK
 # =========================================================
 
-with tab2:
+elif active_section == "Complete the Look":
 
-    st.header("Complete the Look")
-
-    st.write(
-        "Upload a clothing item to explore complementary "
-        "fashion pieces and create an outfit."
+    st.markdown("## Build around a piece you love")
+    st.markdown(
+        '<div class="drape-section-note">Upload one clothing item and explore '
+        'complementary pieces to bring an outfit together.</div>',
+        unsafe_allow_html=True,
     )
 
     outfit_upload = st.file_uploader(
-        "Upload your clothing item",
+        "Choose a clothing image",
         type=["jpg", "jpeg", "png"],
-        key="outfit_upload"
+        key="outfit_upload",
+        label_visibility="collapsed",
     )
 
     if outfit_upload:
+        outfit_image = Image.open(outfit_upload).convert("RGB")
+        preview_col, action_col = st.columns([1, 2], gap="large")
 
-        outfit_image = Image.open(
-            outfit_upload
-        ).convert("RGB")
+        with preview_col:
+            st.image(outfit_image, caption="Your selected piece", use_container_width=True)
 
-        st.image(
-            outfit_image,
-            caption="Your Selected Item",
-            width=300
-        )
-
-        if st.button(
-            "Generate Outfit Suggestions",
-            use_container_width=True
-        ):
-
-            with st.spinner(
-                "Understanding your fashion item..."
-            ):
-
-                predictions = predict_fashion_category(
-                    outfit_image
-                )
-
-                main_category = predictions[0][0]
-
-            st.subheader("Item Understanding")
-
-            st.write(
-                f"Detected category: **{main_category}**"
+        with action_col:
+            st.markdown("#### Let's style it")
+            st.markdown(
+                "<div class='drape-section-note'>We'll identify the likely "
+                'category and look for complementary pieces.</div>',
+                unsafe_allow_html=True,
             )
 
-            if main_category not in OUTFIT_RULES:
+            if st.button("Create outfit ideas", use_container_width=True):
+                with st.spinner("Understanding your fashion item..."):
+                    predictions = predict_fashion_category(outfit_image)
+                    main_category = predictions[0][0]
 
-                st.info(
-                    "Outfit recommendations are not yet "
-                    "available for this category."
+                st.markdown(f"**Identified as:** {main_category}")
+
+                if main_category not in OUTFIT_RULES:
+                    st.info("Outfit suggestions are not yet available for this category.")
+                else:
+                    recommendations = OUTFIT_RULES[main_category]
+                    st.markdown("### Pieces to complete your look")
+
+                    for item_type, prompt in recommendations.items():
+                        st.markdown(f"#### {item_type}")
+                        st.caption(prompt)
+
+                        with st.spinner(f"Finding {item_type.lower()}..."):
+                            results = search_by_text(prompt, top_k=3)
+
+                        display_results(results)
+
+                st.caption(
+                    "Suggestions combine CLIP text similarity with predefined "
+                    "styling rules. They are not generated by a trained "
+                    "outfit-compatibility model."
                 )
-
-            else:
-
-                recommendations = OUTFIT_RULES[
-                    main_category
-                ]
-
-                st.subheader("Your Outfit Suggestions")
-
-                for item_type, prompt in recommendations.items():
-
-                    st.markdown(
-                        f"### {item_type}"
-                    )
-
-                    st.caption(
-                        f"Styling concept: {prompt}"
-                    )
-
-                    with st.spinner(
-                        f"Finding {item_type.lower()}..."
-                    ):
-
-                        results = search_by_text(
-                            prompt,
-                            top_k=3
-                        )
-
-                    display_results(results)
-
-            st.caption(
-                "Recommendations combine CLIP text similarity "
-                "with predefined styling rules. They are not "
-                "predictions from a trained outfit-compatibility model."
-            )
 
 
 # =========================================================
-# TAB 3 — COLOUR STUDIO
+# 17. COLOUR STUDIO
 # =========================================================
 
-with tab3:
+elif active_section == "Colour Studio":
 
-    st.header("Colour Studio")
-
-    st.write(
-        "Explore the dominant colours in your clothing "
-        "and discover possible colour combinations."
+    st.markdown("## Find your colour story")
+    st.markdown(
+        '<div class="drape-section-note">Explore the colours in a clothing '
+        'image and discover combinations that work alongside them.</div>',
+        unsafe_allow_html=True,
     )
 
     color_upload = st.file_uploader(
-        "Upload an outfit or clothing image",
+        "Choose an outfit or clothing image",
         type=["jpg", "jpeg", "png"],
-        key="color_upload"
+        key="color_upload",
+        label_visibility="collapsed",
     )
 
     if color_upload:
+        color_image = Image.open(color_upload).convert("RGB")
+        preview_col, action_col = st.columns([1, 2], gap="large")
 
-        color_image = Image.open(
-            color_upload
-        ).convert("RGB")
+        with preview_col:
+            st.image(color_image, caption="Your selected image", use_container_width=True)
 
-        st.image(
-            color_image,
-            caption="Selected Image",
-            width=300
-        )
+        with action_col:
+            st.markdown("#### Explore its palette")
+            st.markdown(
+                '<div class="drape-section-note">Extract the dominant colours '
+                'and view optional harmony suggestions.</div>',
+                unsafe_allow_html=True,
+            )
 
-        if st.button(
-            "Analyse Colours",
-            use_container_width=True
-        ):
-
-            with st.spinner(
-                "Extracting dominant colours..."
-            ):
-
-                display_color_palette(
-                    color_image
-                )
+            if st.button("Explore colours", use_container_width=True):
+                with st.spinner("Reading the colour palette..."):
+                    display_color_palette(color_image)
 
 
 # =========================================================
-# 17. FOOTER
+# 18. FOOTER
 # =========================================================
 
 st.divider()
 
 st.markdown(
     """
-    <div style="text-align:center;color:#888888;">
-        <b>DRAPE</b><br>
-        AI-Powered Fashion Discovery & Styling Assistant<br>
-        Powered by pretrained CLIP and visual colour analysis.
+    <div class="drape-footer">
+        <span style="font-family:Georgia,serif;letter-spacing:.2em;font-weight:600;">
+            DRAPE
+        </span><br>
+        AI-powered fashion discovery & styling assistant<br>
+        Thoughtful discovery. Personal expression.
     </div>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
