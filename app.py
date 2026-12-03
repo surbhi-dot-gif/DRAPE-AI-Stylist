@@ -141,7 +141,10 @@ def load_resources():
             + "\n".join(missing_files)
         )
 
-    processor = CLIPProcessor.from_pretrained(MODEL_NAME)
+    processor = CLIPProcessor.from_pretrained(
+    MODEL_NAME,
+    use_fast=False
+)
 
     model = CLIPModel.from_pretrained(MODEL_NAME)
     model.to(DEVICE)
