@@ -14,6 +14,8 @@ from PIL import Image
 from transformers import CLIPProcessor, CLIPModel
 from sklearn.cluster import KMeans
 
+from modules import wardrobe, styling, products
+
 
 # =========================================================
 # 1. APPLICATION CONFIGURATION
@@ -750,36 +752,43 @@ with header_right:
         unsafe_allow_html=True,
     )
 
-st.markdown(
-    """
-    <div class="drape-hero">
-        <div class="drape-kicker">A more thoughtful way to explore fashion</div>
-        <div class="drape-hero-title">Discover your style.<br><em>Make it your own.</em></div>
-        <div class="drape-hero-copy">
-            Explore clothing through images and ideas, find pieces that speak
-            to you, and discover colour combinations along the way.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+def go(page):
+    st.session_state.main_navigation = page
 
-st.divider()
 
 active_section = st.radio(
     "Explore DRAPE",
-    ["Discover", "Complete the Look", "Colour Studio"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="main_navigation",
+    ["Home", "My Wardrobe", "Style an Event", "Complete the Look", "Discover", "Colour Studio"],
+    horizontal=True, label_visibility="collapsed", key="main_navigation",
 )
 
+if active_section == "Home":
+    st.markdown(
+        '<div class="drape-hero"><div class="drape-hero-title">Style begins with what you own.</div>'
+        '<div class="drape-hero-copy">Your personal AI wardrobe assistant. Organise your closet, '
+        'discover outfits for every occasion, and complete your look.</div></div>',
+        unsafe_allow_html=True,
+    )
+    owned = wardrobe.load()
+    one, two = st.columns(2)
+    one.metric("Pieces in your wardrobe", len(owned))
+    two.metric("Categories covered", len({i["category"] for i in owned}))
+    for col, (label, page) in zip(st.columns(3), [
+        ("Organise my wardrobe", "My Wardrobe"), ("Style an event", "Style an Event"),
+        ("Explore recommendations", "Complete the Look")]):
+        col.button(label, on_click=go, args=(page,), use_container_width=True)
 
 # =========================================================
 # 15. DISCOVER
 # =========================================================
 
-if active_section == "Discover":
+if active_section == "My Wardrobe":
+    wardrobe.render(predict_fashion_category)
+
+elif active_section == "Style an Event":
+    styling.render(generate_text_embedding, generate_image_embedding, go)
+
+elif active_section == "Discover":
 
     st.markdown("## Find pieces that feel like you")
     st.markdown(
@@ -851,7 +860,9 @@ if active_section == "Discover":
 
 elif active_section == "Complete the Look":
 
-    st.markdown("## Build around a piece you love")
+    products.render()
+    st.divider()
+    st.markdown("### Or build around a single piece")
     st.markdown(
         '<div class="drape-section-note">Upload one clothing item and explore '
         'complementary pieces to bring an outfit together.</div>',
