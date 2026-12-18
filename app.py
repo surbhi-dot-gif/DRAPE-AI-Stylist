@@ -478,7 +478,7 @@ def display_color_palette(image):
                     background:{hex_color};
                     height:82px;
                     border-radius:12px;
-                    border:1px solid rgba(40,35,30,.12);
+                    border:1px solid rgba(35,26,43,.12);
                     margin-bottom:8px;">
                 </div>
                 """,
@@ -502,7 +502,7 @@ def display_color_palette(image):
                         background:{hex_color};
                         height:58px;
                         border-radius:10px;
-                        border:1px solid rgba(40,35,30,.12);
+                        border:1px solid rgba(35,26,43,.12);
                         margin-bottom:6px;">
                     </div>
                     """,
@@ -524,12 +524,12 @@ st.markdown(
     """
     <style>
     :root {
-        --drape-bg: #F7F5F0;
-        --drape-paper: #FFFEFC;
-        --drape-ink: #292824;
-        --drape-muted: #77756E;
-        --drape-sage: #78816D;
-        --drape-line: #E7E2D9;
+        --drape-bg: #FBF8FC;
+        --drape-paper: #FFFFFF;
+        --drape-ink: #231A2B;
+        --drape-muted: #6F6577;
+        --drape-sage: #C2257A;
+        --drape-line: #EADFEF;
     }
 
     .stApp {
@@ -538,7 +538,7 @@ st.markdown(
     }
 
     [data-testid="stHeader"] {
-        background: rgba(247,245,240,.88);
+        background: rgba(251,248,252,.9);
     }
 
     [data-testid="stMainBlockContainer"] {
@@ -631,11 +631,11 @@ st.markdown(
 .stTextArea textarea,
 [data-baseweb="input"] input,
 [data-baseweb="textarea"] textarea {
-    background-color: #FFFEFC !important;
-    color: #292824 !important;
-    -webkit-text-fill-color: #292824 !important;
-    caret-color: #292824 !important;
-    border: 1px solid #D8D1C6 !important;
+    background-color: #FFFFFF !important;
+    color: #231A2B !important;
+    -webkit-text-fill-color: #231A2B !important;
+    caret-color: #231A2B !important;
+    border: 1px solid #D9C9E0 !important;
     border-radius: 12px !important;
     min-height: 3.1rem;
 }
@@ -645,8 +645,8 @@ st.markdown(
 .stTextArea textarea::placeholder,
 [data-baseweb="input"] input::placeholder,
 [data-baseweb="textarea"] textarea::placeholder {
-    color: #89867F !important;
-    -webkit-text-fill-color: #89867F !important;
+    color: #8B7F93 !important;
+    -webkit-text-fill-color: #8B7F93 !important;
     opacity: 1 !important;
 }
 
@@ -655,48 +655,57 @@ st.markdown(
 .stTextArea textarea:focus,
 [data-baseweb="input"] input:focus,
 [data-baseweb="textarea"] textarea:focus {
-    border-color: #78816D !important;
-    box-shadow: 0 0 0 1px #78816D !important;
-}
-/* Explore pieces buttons */
-.stButton button,
-.stButton button p {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-}
-
-/* Hover state */
-.stButton button:hover,
-.stButton button:hover p {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    background-color: #78816D !important;
-    border-color: #78816D !important;
+    border-color: #C2257A !important;
+    box-shadow: 0 0 0 1px #C2257A !important;
 }
 
     div[data-testid="stFileUploader"] {
         background: var(--drape-paper);
-        border: 1px dashed #C9C2B6;
+        border: 1px dashed #D9A8C6;
         border-radius: 14px;
         padding: .7rem;
     }
 
-    .stButton > button {
-        background: var(--drape-ink);
-        color: #fff;
-        border: 1px solid var(--drape-ink);
-        border-radius: 999px;
-        padding: .68rem 1.35rem;
+    /* All buttons: one visible style */
+    .stButton > button, [data-testid="stFormSubmitButton"] > button,
+    [data-testid^="stBaseButton"], a[data-testid^="stBaseLinkButton"] {
+        background: linear-gradient(90deg, #A8165F, #E8358F) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 999px !important;
         min-height: 2.8rem;
+        padding: .6rem 1.5rem !important;
         font-weight: 600;
-        transition: all .2s ease;
+        box-shadow: 0 4px 14px rgba(194,37,122,.28);
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .stButton > button p, [data-testid="stFormSubmitButton"] p,
+    [data-testid^="stBaseButton"] p, a[data-testid^="stBaseLinkButton"] p {
+        color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+    }
+    .stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover,
+    [data-testid^="stBaseButton"]:hover, a[data-testid^="stBaseLinkButton"]:hover {
+        background: linear-gradient(90deg, #8E1250, #C2257A) !important;
+        box-shadow: 0 6px 18px rgba(194,37,122,.4);
+        transform: translateY(-1px);
+    }
+    .stButton > button:focus-visible, [data-testid^="stBaseButton"]:focus-visible {
+        outline: 3px solid #1F8A6B !important; outline-offset: 2px;
     }
 
-    .stButton > button:hover {
-        background: var(--drape-sage);
-        border-color: var(--drape-sage);
-        color: #fff;
-        transform: translateY(-1px);
+    .drape-hero {
+        background: linear-gradient(135deg, #8E1250 0%, #C2257A 55%, #E8358F 100%);
+        border-radius: 28px 120px 28px 120px;
+        padding: 3.2rem 3rem !important;
+        max-width: none !important;
+        margin-bottom: 1.5rem;
+    }
+    .drape-hero-title, .drape-hero-copy { color: #FFFFFF !important; }
+    .drape-hero-copy { opacity: .92; }
+
+    [data-testid="stMetric"] {
+        background: #FFFFFF; border: 1px solid var(--drape-line);
+        border-left: 5px solid #1F8A6B; border-radius: 14px; padding: .9rem 1.1rem;
     }
 
     [data-testid="stVerticalBlockBorderWrapper"] {
@@ -747,7 +756,7 @@ with header_left:
 
 with header_right:
     st.markdown(
-        '<div style="text-align:right;padding-top:.45rem;color:#77756E;'
+        '<div style="text-align:right;padding-top:.45rem;color:#6F6577;'
         'font-size:.78rem;letter-spacing:.08em;">AI STYLE COMPANION</div>',
         unsafe_allow_html=True,
     )
